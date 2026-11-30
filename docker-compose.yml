@@ -1,0 +1,33 @@
+services:
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    container_name: voice-agent-server
+    ports:
+      - "8000:8000"
+    environment:
+      - LLM_PROVIDER=${LLM_PROVIDER:-builtin}
+      - LLAMACPP_BASE_URL=${LLAMACPP_BASE_URL:-}
+      - LLAMACPP_MODEL=${LLAMACPP_MODEL:-qwen2.5-1.5b-instruct}
+      - OPENAI_BASE_URL=${OPENAI_BASE_URL:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENAI_MODEL=${OPENAI_MODEL:-}
+      - DEFAULT_LOCALE=${DEFAULT_LOCALE:-en-IN}
+      - HOST=${HOST:-0.0.0.0}
+      - PORT=${PORT:-8000}
+      - SPATIAL_MEMORY_PATH=${SPATIAL_MEMORY_PATH:-/app/data/spatial_memory.json}
+    volumes:
+      - spatial_memory_data:/app/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  spatial_memory_data:

@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+server/.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment & runtime state
+.env
+.env.local
+spatial_memory.json
+server/spatial_memory.json
+*.log
+
+# Android / Gradle / IDE
+.idea/
+*.idea/
+.kotlin/
+*.kotlin/
+android-app/.gradle/
+android-app/build/
+android-app/**/build/
+android-app/local.properties
+android-app/.idea/
+*.iml
+*.apk
+*.aab
+!server/app-debug.apk
+
+# OS
+.DS_Store
+Thumbs.db

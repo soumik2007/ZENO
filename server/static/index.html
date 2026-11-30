@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Android Voice Agent Control Console</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="top-bar">
+    <div class="top-left">
+      <span class="logo-badge">Android Voice Agent Console</span>
+      <span id="device-status-badge" class="badge badge-disconnected">Android: Disconnected</span>
+      <span id="gateway-mode-badge" class="badge">Gateway: builtin (Zero-Key)</span>
+    </div>
+
+    <div class="top-center">
+      <span class="cmd-badge" id="adb-cmd-badge" title="Click to copy">adb reverse tcp:8000 tcp:8000</span>
+    </div>
+
+    <div class="top-right">
+      <select id="locale-selector" class="lang-selector" title="23 Indian Languages + RTL Preview">
+        <option value="en-IN">English (India) [en-IN]</option>
+      </select>
+      <a href="/app-debug.apk" class="apk-slot" download>
+        Download APK
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Grid -->
+  <main class="console-main">
+    <!-- Left Panel: Device Bridge & Hero Inputs -->
+    <aside class="left-panel">
+      <div class="screen-switcher">
+        <button class="screen-btn active" data-screen="home">Home</button>
+        <button class="screen-btn" data-screen="settings">Settings</button>
+        <button class="screen-btn" data-screen="whatsapp">WhatsApp</button>
+        <button class="screen-btn" data-screen="upi">UPI (Secure)</button>
+      </div>
+
+      <!-- Device Frame -->
+      <div class="device-frame" id="device-frame">
+        <div class="device-screen" id="device-screen">
+          <!-- Dynamic nodes rendered here -->
+        </div>
+      </div>
+
+      <!-- Voice Trigger & Mic -->
+      <div class="voice-input-bar">
+        <button class="mic-btn" id="mic-btn">Speak (Mic)</button>
+        <input type="text" id="voice-text-input" class="voice-text-input" placeholder="Type or speak a voice command..." />
+        <button class="btn-confirm" id="voice-send-btn" style="padding: 8px 12px;">Send</button>
+      </div>
+
+      <!-- Hero Utterances -->
+      <div class="hero-utterances">
+        <span style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 600;">Hero Test Utterances:</span>
+        <button class="hero-btn" data-utt="WhatsApp pe Rahul ko mandir wala photo bhej do">
+          1. "WhatsApp pe Rahul ko mandir wala photo bhej do"
+        </button>
+        <button class="hero-btn" data-utt="Turn off Wi-Fi and open YouTube">
+          2. "Turn off Wi-Fi and open YouTube"
+        </button>
+        <button class="hero-btn" data-utt="Send this photo">
+          3. "Send this photo" (Ambiguity test)
+        </button>
+        <button class="hero-btn" data-utt="Open NonExistentApp">
+          4. "Open NonExistentApp" (Fallback test)
+        </button>
+        <button class="hero-btn" data-utt="Noisy input">
+          5. "Noisy input" (Noise rejection test)
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Panel: FSM & Telemetry -->
+    <section class="right-panel">
+      <!-- 9-State FSM Tracker -->
+      <div class="fsm-tracker" id="fsm-tracker">
+        <div class="fsm-node active" id="fsm-IDLE">IDLE</div>
+        <div class="fsm-node" id="fsm-LISTENING">LISTENING</div>
+        <div class="fsm-node" id="fsm-TRANSCRIBING">TRANSCRIBING</div>
+        <div class="fsm-node" id="fsm-PLANNING">PLANNING</div>
+        <div class="fsm-node" id="fsm-EXECUTING">EXECUTING</div>
+        <div class="fsm-node" id="fsm-CONFIRMING">CONFIRMING</div>
+        <div class="fsm-node" id="fsm-VERIFYING">VERIFYING</div>
+        <div class="fsm-node" id="fsm-DONE">DONE</div>
+        <div class="fsm-node" id="fsm-ERROR">ERROR</div>
+      </div>
+
+      <!-- Telemetry Grid -->
+      <div class="telemetry-grid">
+        <!-- Compressed UI Tree -->
+        <div class="telemetry-card">
+          <div class="telemetry-header">
+            <span>Compressed UI Tree (ui_snapshot)</span>
+            <span id="ui-node-count" style="color: var(--accent-cyan);">0 nodes</span>
+          </div>
+          <div class="telemetry-body" id="ui-tree-log">{}</div>
+        </div>
+
+        <!-- Planner / Executor Log -->
+        <div class="telemetry-card">
+          <div class="telemetry-header">
+            <span>Planner / Executor Log</span>
+            <span id="llm-model-label" style="color: var(--accent-green);">Builtin Zero-Key</span>
+          </div>
+          <div class="telemetry-body" id="planner-executor-log">Waiting for commands...</div>
+        </div>
+
+        <!-- Spatial Memory Live View -->
+        <div class="telemetry-card" style="grid-column: span 2;">
+          <div class="telemetry-header">
+            <span>spatial_memory.json (Verified Routes & Packages)</span>
+            <span id="spatial-cache-count">0 cached</span>
+          </div>
+          <div class="telemetry-body" id="spatial-memory-log">{}</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Amber Confirmation Gate Modal -->
+  <div class="modal-overlay" id="amber-modal-overlay">
+    <div class="amber-modal">
+      <div class="amber-title">Amber Confirmation Gate</div>
+      <div class="amber-body" id="amber-modal-body">
+        High-stakes action detected. Please confirm before proceeding.
+      </div>
+      <div class="amber-actions">
+        <button class="btn-cancel" id="amber-cancel-btn">Cancel</button>
+        <button class="btn-confirm" id="amber-confirm-btn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

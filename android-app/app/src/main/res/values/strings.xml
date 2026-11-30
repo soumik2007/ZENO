@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Zeno</string>
+    <string name="accessibility_service_description">Zeno reads on-screen text only when you press the trigger to help you navigate apps by voice. Screen content is never stored.</string>
+</resources>
