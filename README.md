@@ -46,6 +46,29 @@ A pre-built, production-ready debug APK (**11.3 MB**) is included directly in th
 
 ---
 
+### Option C: Build APK in Android Studio & USB Bridge
+
+To build and run from source:
+1. Open the `android-app/` folder in **Android Studio**.
+2. Select **Build > Build Bundle(s) / APK(s) > Build APK(s)** to compile the debug **APK**.
+3. Connect your Android device via USB and run:
+```bash
+adb reverse tcp:8000 tcp:8000
+```
+This bridges the WebSocket port so the phone can communicate with `http://127.0.0.1:8000`.
+
+---
+
+### Option D: Local GGUF Model with llama.cpp
+
+By default, ZENO starts with the `builtin` zero-key planner engine. To switch to a local quantized GGUF model:
+```bash
+LLM_PROVIDER=llamacpp docker compose up --build
+```
+This supports local 1B–3B GGUF weights (such as Qwen2.5-1.5B or Gemma-3-1B) via llama.cpp without any external cloud tokens.
+
+---
+
 ## 🧠 System Architecture
 
 ```
